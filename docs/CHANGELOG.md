@@ -4,6 +4,10 @@ Entries describe the workflow at the time of each change. Follow the [developmen
 
 ## Unreleased
 
+- Keep table row and column drag handles faintly visible and highlight the corresponding handles when the pointer enters a cell. Merged cells use their shared row and column handles. Verified hover and drag behavior in English and Persian tables, all 26 block tests, the production build, TypeScript, lint, and formatting.
+
+- Rank exact slash-menu names and aliases first so `/table 3x4` inserts a table ahead of other partial matches. Use a separate clipboard fixture so the tab-close and layout restoration scenario can run independently of table insertion. Verified all eight workspace scenarios, the empty-block hint and slash-menu test, the production build, TypeScript, lint, and formatting.
+
 - Wait for persisted checkbox changes in the VaultHub, shared toolbar, graph, and spellcheck desktop tests. Playwright's immediate checkbox assertion could fail while the renderer was still waiting for the preferences write to complete. VaultHub restart, UI consistency, all 10 list editing scenarios, all 27 review scenarios, all four spelling scenarios, lint, and formatting passed.
 
 - License Spark under Apache 2.0 using the standard root `LICENSE` file. Declare the license in npm and RPM metadata and ship it with the separate third-party `NOTICE`. Verified both packaged files, RPM license metadata and digests, package formatting, and both updater tests.

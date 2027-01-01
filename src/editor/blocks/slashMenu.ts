@@ -232,20 +232,26 @@ export function openSlashMenu(
       buttons = [];
       list.replaceChildren();
       let currentGroup = "";
-      const matchesFor = (needle: string) =>
-        items.filter((item) => {
-          if (!needle && item.searchOnly) {
-            return false;
+      function matchesFor(needle: string) {
+        if (!needle) {
+          return items.filter((item) => !item.searchOnly);
+        }
+        const exact: SlashItem[] = [];
+        const partial: SlashItem[] = [];
+        for (const item of items) {
+          const terms = [
+            item.name,
+            localize(item.name),
+            ...(item.aliases ?? []),
+          ].map((term) => term.toLowerCase());
+          if (terms.includes(needle)) {
+            exact.push(item);
+          } else if (terms.join(" ").includes(needle)) {
+            partial.push(item);
           }
-          if (!needle) {
-            return true;
-          }
-          const title = localize(item.name);
-          const haystack = [item.name, title, ...(item.aliases ?? [])]
-            .join(" ")
-            .toLowerCase();
-          return haystack.includes(needle);
-        });
+        }
+        return [...exact, ...partial];
+      }
       let matched = matchesFor(query);
       let passArg = "";
       if (!matched.length && head && arg) {

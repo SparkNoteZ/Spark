@@ -1308,9 +1308,11 @@
   background: var(--panel);
   border: 1px solid var(--line);
   cursor: grab;
-  opacity: 0;
+  opacity: 0.32;
 }
-.spark-page .table-grips button:is(:hover, :focus-visible, .is-dragging) {
+.spark-page
+  .table-grips
+  button:is(:hover, :focus-visible, .is-dragging, .is-track-hovered) {
   color: var(--accent-ink);
   background: var(--tint);
   border-color: var(--accent);

@@ -109,6 +109,20 @@ function move(
 }
 
 // A spanning cell appears at several map positions but has one DOM element.
+function* tableCells(table: HTMLTableElement, map: TableMap) {
+  const visited = new Set<number>();
+  for (let row = 0; row < map.height; row++) {
+    let child = 0;
+    for (let col = 0; col < map.width; col++) {
+      const offset = map.map[row * map.width + col];
+      if (!visited.has(offset)) {
+        visited.add(offset);
+        yield { cell: table.rows[row].cells[child++], row, col };
+      }
+    }
+  }
+}
+
 function measureTracks(
   table: HTMLTableElement,
   map: TableMap,
@@ -118,17 +132,8 @@ function measureTracks(
 ) {
   const parts = groups.map(() => [] as HTMLElement[]);
   const owners = groups.flatMap((indices, owner) => indices.map(() => owner));
-  const visited = new Set<number>();
-  for (let row = 0; row < map.height; row++) {
-    let child = 0;
-    for (let col = 0; col < map.width; col++) {
-      const offset = map.map[row * map.width + col];
-      if (visited.has(offset)) {
-        continue;
-      }
-      visited.add(offset);
-      parts[owners[columns ? col : row]].push(table.rows[row].cells[child++]);
-    }
+  for (const { cell, row, col } of tableCells(table, map)) {
+    parts[owners[columns ? col : row]].push(cell);
   }
   return parts.map((cells, i) => {
     const rects = cells.map((cell) => cell.getBoundingClientRect());
@@ -147,6 +152,8 @@ export class TableGrips {
   readonly layer = document.createElement("div");
   private observer = new ResizeObserver(() => this.layout());
   private frame = 0;
+  private cellGrips = new Map<HTMLTableCellElement, HTMLButtonElement[]>();
+  private hoveredCell: HTMLTableCellElement | null = null;
 
   constructor(
     private table: TableView,
@@ -155,6 +162,8 @@ export class TableGrips {
     this.layer.className = "table-grips";
     this.layer.contentEditable = "false";
     table.dom.append(this.layer);
+    table.table.addEventListener("pointerover", this.onCellPointerOver);
+    table.table.addEventListener("pointerleave", this.onTablePointerLeave);
     this.refresh();
   }
 
@@ -179,6 +188,32 @@ export class TableGrips {
   destroy() {
     cancelAnimationFrame(this.frame);
     this.observer.disconnect();
+    this.table.table.removeEventListener("pointerover", this.onCellPointerOver);
+    this.table.table.removeEventListener(
+      "pointerleave",
+      this.onTablePointerLeave,
+    );
+  }
+
+  private onCellPointerOver = (event: PointerEvent) => {
+    const target = event.target;
+    const cell = target instanceof Element ? target.closest("td, th") : null;
+    this.setHoveredCell(cell instanceof HTMLTableCellElement ? cell : null);
+  };
+
+  private onTablePointerLeave = () => this.setHoveredCell(null);
+
+  private setHoveredCell(cell: HTMLTableCellElement | null) {
+    if (cell === this.hoveredCell) {
+      return;
+    }
+    for (const button of this.cellGrips.get(this.hoveredCell) ?? []) {
+      button.classList.remove("is-track-hovered");
+    }
+    this.hoveredCell = cell;
+    for (const button of this.cellGrips.get(cell) ?? []) {
+      button.classList.add("is-track-hovered");
+    }
   }
 
   private layout() {
@@ -195,6 +230,8 @@ export class TableGrips {
     const wrapper = dom.getBoundingClientRect();
     const rtl = getComputedStyle(dom).direction === "rtl";
     const buttons: HTMLButtonElement[] = [];
+    const rowGrips: HTMLButtonElement[] = [];
+    const columnGrips: HTMLButtonElement[] = [];
     for (const columns of [false, true]) {
       const groups = tableGroups(map, columns);
       const tracks = columns ? this.table.colgroup.children : table.rows;
@@ -271,7 +308,23 @@ export class TableGrips {
         };
         return button;
       });
+      const trackGrips = columns ? columnGrips : rowGrips;
+      groups.forEach((group, index) => {
+        for (const track of group) {
+          trackGrips[track] = axisButtons[index];
+        }
+      });
       buttons.push(...axisButtons);
+    }
+    this.cellGrips.clear();
+    for (const { cell, row, col } of tableCells(table, map)) {
+      const grips = [rowGrips[row], columnGrips[col]].filter(Boolean);
+      this.cellGrips.set(cell, grips);
+      if (cell === this.hoveredCell) {
+        for (const button of grips) {
+          button.classList.add("is-track-hovered");
+        }
+      }
     }
     this.layer.replaceChildren(...buttons);
   }

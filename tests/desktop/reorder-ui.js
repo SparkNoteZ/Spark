@@ -79,19 +79,22 @@ try {
       async () => (await opacity(grip)) === "0",
       "table block grip hides over cells",
     );
-    for (const control of [rows.nth(1), cols.first(), grip]) {
-      assert.equal(await opacity(control), "0");
-      await control.hover();
-      await workspace.waitForCondition(
-        async () => (await opacity(control)) === "1",
-        "hover reveals only the targeted grip",
-      );
-      await cells.first().hover();
-      await workspace.waitForCondition(
-        async () => (await opacity(control)) === "0",
-        "leaving the grip hides it",
-      );
-    }
+    assert.equal(await opacity(rows.nth(1)), "1");
+    assert.equal(await opacity(cols.first()), "1");
+    assert.equal(await opacity(rows.nth(2)), "0.32");
+    assert.equal(await opacity(cols.last()), "0.32");
+    await cells.nth(3).hover();
+    assert.equal(await opacity(rows.nth(1)), "0.32");
+    assert.equal(await opacity(cols.first()), "0.32");
+    assert.equal(await opacity(rows.nth(2)), "1");
+    assert.equal(await opacity(cols.last()), "1");
+    await grip.hover();
+    await workspace.waitForCondition(
+      async () => (await opacity(grip)) === "1",
+      "direct hover reveals the whole-table grip",
+    );
+    assert.equal(await opacity(rows.nth(2)), "0.32");
+    assert.equal(await opacity(cols.last()), "0.32");
     await preview(rows.nth(1), rows.nth(2), cells.nth(0), cells.nth(2), "y");
     await page.mouse.up();
     const saved = await workspace.waitForSavedNote(

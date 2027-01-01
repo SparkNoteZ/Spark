@@ -31,6 +31,7 @@ const longSource = Array.from(
 await workspace.writeNativeNote("Topics/Motion.md", "Motion");
 await workspace.writeNativeNote("Journal.md", journalSource);
 await workspace.writeNativeNote("Notes.md", notesSource);
+await workspace.writeNativeNote("Clipboard.md", notesSource);
 await workspace.writeNativeNote("Image.md", imageSource);
 await workspace.writeNativeNote("Colors.md", colorsSource);
 await workspace.writeNativeNote("Cards.md", cardsSource);
@@ -234,6 +235,11 @@ try {
       const slashInput = page.locator(".slash-menu input");
       await slashInput.waitFor();
       await slashInput.fill("table 3x4");
+      await page
+        .locator(
+          '.slash-menu [role="menuitem"][aria-label="Table"][aria-selected="true"]',
+        )
+        .waitFor();
       await slashInput.press("Enter");
       await empty.locator("table").waitFor();
       assert.equal(await empty.locator("table th").count(), 4);
@@ -264,13 +270,13 @@ try {
       );
 
       // Replacing a bold paragraph and copying inline math + footnote preserves source tokens.
-      const notes = await open("Notes");
+      const notes = await open("Clipboard");
       await notes.locator("strong", { hasText: "bold" }).click();
       await page.keyboard.press("Control+Home");
       await page.keyboard.press("Shift+End");
       await page.keyboard.type("Changed");
       await workspace.waitForSavedNote(
-        "Notes.md",
+        "Clipboard.md",
         ({ text }) =>
           text === notesSource.replace("Start **bold** end", "Changed"),
       );
@@ -408,16 +414,15 @@ try {
       await restoredJournal
         .getByText("Last paragraph saved-on-close", { exact: true })
         .waitFor();
-      await restoredNotes.getByText("Changed", { exact: true }).waitFor();
+      await restoredNotes
+        .getByText("Start bold end", { exact: true })
+        .waitFor();
       await restoredNotes.locator(".inline-math svg").first().waitFor();
 
       const diskJournal = await workspace.readNativeNote("Journal.md");
       const diskNotes = await workspace.readNativeNote("Notes.md");
       assert.ok(diskJournal.text.includes("Last paragraph saved-on-close"));
-      assert.equal(
-        diskNotes.text,
-        notesSource.replace("Start **bold** end", "Changed"),
-      );
+      assert.equal(diskNotes.text, notesSource);
     },
     { afterEach },
   );
