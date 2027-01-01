@@ -4,6 +4,8 @@ Entries describe the workflow at the time of each change. Follow the [developmen
 
 ## Unreleased
 
+- Split `.github/workflows/ci-cd.yml` into `.github/workflows/ci.yml` (runs verification and desktop tests on pull requests and pushes to `main`) and `.github/workflows/release.yml` (runs on `v*` tags, validates the tag version, reuses the CI workflow, builds multi-platform installers, and publishes the GitHub Release). Updated `tests/unit/mac-release.test.js` and `README.md`. Verified workflow YAML parsing, workflow trigger assertions, macOS release unit tests, updater unit tests, ESLint, and Prettier.
+
 - Keep table row and column drag handles faintly visible and highlight the corresponding handles when the pointer enters a cell. Merged cells use their shared row and column handles. Verified hover and drag behavior in English and Persian tables, all 26 block tests, the production build, TypeScript, lint, and formatting.
 
 - Rank exact slash-menu names and aliases first so `/table 3x4` inserts a table ahead of other partial matches. Use a separate clipboard fixture so the tab-close and layout restoration scenario can run independently of table insertion. Verified all eight workspace scenarios, the empty-block hint and slash-menu test, the production build, TypeScript, lint, and formatting.

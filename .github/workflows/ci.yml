@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Verify and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Require a changelog entry on code changes
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" > /tmp/changes
+          if grep -Eq '^(src|packages|plugins)/' /tmp/changes; then
+            grep -Fxq 'docs/CHANGELOG.md' /tmp/changes
+          fi
+
+      - uses: r-lib/actions/setup-tinytex@v2
+      - name: Install offline PDF dependencies
+        shell: bash
+        env:
+          TEXLIVE_PREFER_OWN: "1"
+        run: tlmgr install xetex pgf circuitikz lm lm-math amsmath unicode-math booktabs xepersian bidi fontspec geometry xcolor tools graphics zref auxhook letltxmacro infwarerr ltxcmds pdftexcmds kvoptions etoolbox
+
+      - name: Install dependencies and Electron
+        run: npm ci && npm run setup && npm run tex:prepare
+
+      - name: Run type check, lint, unit tests, and benchmark
+        run: npm run check && npm run benchmark
+
+      - name: Build production renderer bundle
+        run: npm run build
+
+      - name: Run desktop integration test suites
+        run: |
+          xvfb-run -a npm run smoke
+          xvfb-run -a node tests/desktop/profile.js
+          xvfb-run -a node tests/desktop/native-ui.js
+          xvfb-run -a node tests/desktop/vault-hub-ui.js
+          xvfb-run -a node tests/desktop/editor-ui.js
+          xvfb-run -a node tests/desktop/empty-block-hint.js
+          xvfb-run -a node tests/desktop/review-ui.js
+          xvfb-run -a node tests/desktop/reader.js
+          xvfb-run -a node tests/desktop/text-layout.js
+          xvfb-run -a node tests/desktop/reorder-ui.js
+          xvfb-run -a node tests/desktop/ui-consistency.js
+          xvfb-run -a node tests/desktop/code-entry.js
+          xvfb-run -a node tests/desktop/equations.js
+          xvfb-run -a node tests/desktop/circuits.js
+          xvfb-run -a node tests/desktop/interaction.js
+          xvfb-run -a node tests/desktop/list-editing.js
+          xvfb-run -a node tests/desktop/live-editing.js
+          xvfb-run -a node tests/desktop/workspace.js

@@ -11,7 +11,8 @@ import { join } from "node:path";
 import { parse } from "yaml";
 import { expect, it } from "vitest";
 
-const workflow = parse(readFileSync(".github/workflows/ci-cd.yml", "utf8"));
+const ciWorkflow = parse(readFileSync(".github/workflows/ci.yml", "utf8"));
+const workflow = parse(readFileSync(".github/workflows/release.yml", "utf8"));
 const steps = workflow.jobs.build.steps;
 
 // Run the actual shell steps with stand-ins for packaging and Apple tools.
@@ -28,6 +29,19 @@ function runStep(name, mocks, cwd) {
     },
   );
 }
+
+it("separates commit/PR CI tests from tag-only release builds", () => {
+  expect(ciWorkflow.on.pull_request).toBeNull();
+  expect(ciWorkflow.on.push).toEqual({ branches: ["main"] });
+  expect(ciWorkflow.on.workflow_call).toBeNull();
+  expect(Object.keys(ciWorkflow.jobs)).toEqual(["test"]);
+
+  expect(workflow.on).toEqual({ push: { tags: ["v*"] } });
+  expect(workflow.jobs.test.uses).toBe("./.github/workflows/ci.yml");
+  expect(workflow.jobs.test.needs).toBe("verify-tag");
+  expect(workflow.jobs.build.needs).toBe("test");
+  expect(workflow.jobs.release.needs).toEqual(["test", "build"]);
+});
 
 it.skipIf(process.platform === "win32")(
   "removes empty credentials before ad-hoc signing",
