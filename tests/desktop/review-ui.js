@@ -6,6 +6,7 @@ import JSZip from "jszip";
 import { parseDocument, project } from "../../src/core/document.js";
 import { digest } from "../../src/main/files.js";
 import {
+  clickAndWaitForCheckboxState,
   createDesktopWorkspace,
   createScenarioRunner,
   dismissOpenUi,
@@ -405,7 +406,10 @@ try {
     async () => {
       await page.keyboard.press("Control+g");
       await page.locator(".graph-canvas canvas").waitFor();
-      await page.getByLabel("Local", { exact: true }).check();
+      await clickAndWaitForCheckboxState(
+        page.getByLabel("Local", { exact: true }),
+        true,
+      );
       await page.keyboard.press("Escape");
       await page.locator(".graph-canvas canvas").waitFor({ state: "detached" });
     },

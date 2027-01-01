@@ -10,6 +10,14 @@ import {
   project,
 } from "../../src/core/document.js";
 
+export async function clickAndWaitForCheckboxState(checkbox, checked) {
+  await checkbox.click();
+  const state = checkbox
+    .page()
+    .locator(checked ? ":checked" : ":not(:checked)");
+  await checkbox.and(state).waitFor();
+}
+
 export function nativeDiskPath(vault, logicalPath) {
   if (/\.md$/i.test(logicalPath)) {
     return path.join(vault, logicalPath + ".spark");

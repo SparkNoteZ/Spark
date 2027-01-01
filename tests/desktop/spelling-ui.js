@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
+  clickAndWaitForCheckboxState,
   createDesktopWorkspace,
   createScenarioRunner,
   dismissOpenUi,
@@ -73,9 +74,10 @@ try {
       const settings = page.getByTitle("Settings", { exact: true }).first();
       await settings.click();
       await page.getByRole("button", { name: "Editor", exact: true }).click();
-      await page
-        .getByRole("switch", { name: "Spell check", exact: true })
-        .check();
+      await clickAndWaitForCheckboxState(
+        page.getByRole("switch", { name: "Spell check", exact: true }),
+        true,
+      );
       await settings.click();
 
       // Wait for Electron's en-US and fa dictionaries to initialize (from cache or download).

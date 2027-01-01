@@ -5,6 +5,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { parseDocument, project } from "../../src/core/document.js";
+import { clickAndWaitForCheckboxState } from "./desktop-helper.js";
 
 const temp = await fs.mkdtemp(path.join(os.tmpdir(), "spark-vault-hub-"));
 const profile = path.join(temp, "profile");
@@ -277,9 +278,10 @@ try {
   assert.equal(await fs.lstat(studioPath).catch(() => null), null);
 
   // 9. Enable "Show vault manager on startup", open a vault, relaunch -> lands on VaultHub.
-  await page
-    .getByRole("switch", { name: "Show vault manager on startup" })
-    .check();
+  await clickAndWaitForCheckboxState(
+    page.getByRole("switch", { name: "Show vault manager on startup" }),
+    true,
+  );
   await app.evaluate(({ dialog }, folder) => {
     dialog.showOpenDialog = async () => ({
       canceled: false,

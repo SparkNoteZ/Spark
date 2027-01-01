@@ -4,6 +4,8 @@ Entries describe the workflow at the time of each change. Follow the [developmen
 
 ## Unreleased
 
+- Wait for persisted checkbox changes in the VaultHub, shared toolbar, graph, and spellcheck desktop tests. Playwright's immediate checkbox assertion could fail while the renderer was still waiting for the preferences write to complete. VaultHub restart, UI consistency, all 10 list editing scenarios, all 27 review scenarios, all four spelling scenarios, lint, and formatting passed.
+
 - License Spark under Apache 2.0 using the standard root `LICENSE` file. Declare the license in npm and RPM metadata and ship it with the separate third-party `NOTICE`. Verified both packaged files, RPM license metadata and digests, package formatting, and both updater tests.
 
 - Keep `NOTICE` at the project root and copy it as a readable file into packaged resources. Updated the packaging check and verified the rebuilt RPM and both updater configuration tests.

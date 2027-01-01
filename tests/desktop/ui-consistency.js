@@ -1,6 +1,9 @@
 // Exercise the redesigned native toolbar, RTL alignment, menus, dialogs and configurable sidebar.
 import assert from "node:assert/strict";
-import { createDesktopWorkspace } from "./desktop-helper.js";
+import {
+  clickAndWaitForCheckboxState,
+  createDesktopWorkspace,
+} from "./desktop-helper.js";
 
 const workspace = await createDesktopWorkspace("spark-ui-consistency-", {
   vaultName: "Studio",
@@ -138,7 +141,10 @@ try {
 
   // Enable Shared toolbar from Settings and confirm it appears with list + contextual controls.
   await rail("Settings").click();
-  await page.getByLabel("Shared toolbar", { exact: true }).check();
+  await clickAndWaitForCheckboxState(
+    page.getByLabel("Shared toolbar", { exact: true }),
+    true,
+  );
   await rail("Settings").click();
   await toolbar.waitFor();
   await toolbar.getByTitle("List", { exact: true }).waitFor();

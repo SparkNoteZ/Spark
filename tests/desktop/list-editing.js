@@ -1,6 +1,7 @@
 // Exercise native ProseMirror lists (bullet, ordered, task, nested, complex, Persian RTL), rich inline marks and the vault graph.
 import assert from "node:assert/strict";
 import {
+  clickAndWaitForCheckboxState,
   createDesktopWorkspace,
   createScenarioRunner,
   dismissOpenUi,
@@ -618,7 +619,10 @@ try {
       );
       await options.click();
       const settingsPanel = page.locator(".graph-panel");
-      await settingsPanel.getByLabel("Labels", { exact: true }).uncheck();
+      await clickAndWaitForCheckboxState(
+        settingsPanel.getByLabel("Labels", { exact: true }),
+        false,
+      );
       assert.equal(
         await page.locator(".graph-bar").getByLabel("Labels").isChecked(),
         false,
