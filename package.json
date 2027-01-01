@@ -1,0 +1,176 @@
+{
+  "name": "spark-notes",
+  "version": "1.0.23",
+  "description": "Local Markdown workspace",
+  "author": "Spark contributors",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "src/main/application.js",
+  "scripts": {
+    "start": "npm run build && electron .",
+    "build": "vite build --base=./",
+    "check": "tsc --noEmit && eslint src tests && vitest run",
+    "format": "prettier --write src tests",
+    "package": "npm run build && electron-builder --linux AppImage --x64 --publish never",
+    "package:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "package:mac": "npm run build && electron-builder --mac dmg zip --arm64 --publish never",
+    "smoke": "node tests/desktop/smoke.js",
+    "test": "vitest run",
+    "setup": "node node_modules/electron/install.js",
+    "benchmark": "node tests/benchmarks/large-vault.js",
+    "package:deb": "npm run package && bash scripts/deb.sh",
+    "package:rpm": "npm run package && bash scripts/rpm.sh",
+    "tex:prepare": "node scripts/prepare-tex.js"
+  },
+  "build": {
+    "appId": "org.sparknotes.desktop",
+    "productName": "Spark",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "src/main/**/*",
+      "src/core/*.js",
+      "src/preload/**/*",
+      "resources/icon.png"
+    ],
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "category": "Office",
+      "icon": "resources/icon.png",
+      "artifactName": "${productName}-${version}-linux-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "resources/icon.ico",
+      "artifactName": "${productName}-${version}-win-${arch}-setup.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Spark"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.productivity",
+      "icon": "resources/icon.icns",
+      "artifactName": "${productName}-${version}-mac-${arch}.${ext}"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "extraResources": [
+      {
+        "from": "LICENSE",
+        "to": "LICENSE"
+      },
+      {
+        "from": "NOTICE",
+        "to": "NOTICE"
+      },
+      {
+        "from": "vendor/texlive",
+        "to": "texlive"
+      },
+      {
+        "from": "src/renderer/fonts",
+        "to": "fonts"
+      }
+    ],
+    "beforePack": "./scripts/verify-tex.cjs",
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "SparkNoteZ",
+        "repo": "Spark",
+        "releaseType": "release",
+        "private": true
+      }
+    ]
+  },
+  "dependencies": {
+    "chokidar": "^6.0.1",
+    "diff": "^8.0.4",
+    "electron-updater": "^6.8.11",
+    "prosemirror-commands": "^1.7.3",
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-schema-basic": "^1.2.5",
+    "prosemirror-schema-list": "^1.6.1",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-tables": "^1.8.5",
+    "prosemirror-view": "^1.45.0",
+    "rehype-raw": "^7.0.0",
+    "rehype-stringify": "^10.0.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "remark-rehype": "^11.1.2",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "^6.20.4",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "codemirror": "^6.0.2",
+    "d3-force": "3.0.0",
+    "dockview-react": "^8.11.1",
+    "docx": "^9.17.0",
+    "dompurify": "^3.5.1",
+    "electron": "^45.2.1",
+    "electron-builder": "^26.18.0",
+    "eslint": "^9.39.5",
+    "jszip": "^3.10.2",
+    "lucide-react": "^1.93.0",
+    "mathjax-full": "^3.2.1",
+    "mathml2omml": "^0.5.0",
+    "mermaid": "^12.2.0",
+    "pdfjs-dist": "^4.10.38",
+    "playwright": "^1.66.0",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "shiki": "^4.6.1",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.48.1",
+    "vite": "^7.3.1",
+    "vitest": "^3.2.6"
+  }
+}

@@ -1,0 +1,172 @@
+.pdf-reader {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  font-size: 13px;
+}
+.pdf-bar,
+.pdf-search {
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 12px;
+  gap: 4px;
+  background: var(--bg);
+}
+.pdf-reader svg {
+  width: 16px;
+  height: 16px;
+}
+.pdf-reader button {
+  padding: 6px;
+  border-radius: 7px;
+}
+.pdf-reader button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent-ink);
+}
+.pdf-bar input {
+  width: 56px;
+  text-align: center;
+  padding: 4px 6px;
+}
+.pdf-page-count {
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+  padding-inline: 2px 4px;
+}
+.pdf-colors {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-inline: 6px;
+}
+.pdf-colors button {
+  padding: 0;
+  width: 14px;
+  height: 14px;
+  min-height: 0;
+  border-radius: 50%;
+}
+.pdf-colors button[aria-pressed="true"] {
+  outline: 1.5px solid var(--ink);
+  outline-offset: 2px;
+}
+.pdf-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.pdf-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  background: var(--panel);
+}
+.pdf-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+.pdf-scroll .page {
+  box-sizing: content-box;
+}
+.pdf-scroll .textLayer {
+  line-height: 1;
+}
+.pdf-scroll.pan,
+.pdf-scroll.pan * {
+  cursor: grab;
+}
+.pdf-scroll:is(.note, .area) * {
+  cursor: crosshair;
+}
+.pdf-notes {
+  width: clamp(190px, 26%, 310px);
+  overflow: auto;
+  padding: 14px 12px;
+  border-inline-start: 1px solid var(--line);
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.pdf-notes p {
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  color: var(--sub);
+  margin: 4px 0;
+}
+.pdf-card {
+  padding: 9px 10px;
+  background: var(--surface);
+  border: 1px solid var(--line-subtle);
+  border-radius: 9px;
+  border-inline-start: 4px solid;
+}
+.pdf-card.current {
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.pdf-card textarea {
+  width: 100%;
+  min-height: 56px;
+  resize: vertical;
+  font: inherit;
+  margin-top: 6px;
+}
+.pdf-card .pdf-jump {
+  font-weight: 600;
+  max-width: 100%;
+  padding: 3px 5px;
+}
+.pdf-backlinks {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.pdf-backlinks button {
+  width: 100%;
+  padding: 6px 8px;
+  border-radius: 7px;
+  color: var(--ink);
+}
+.pdf-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+}
+.pdf-mark,
+.pdf-drawing {
+  position: absolute;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.pdf-mark.note {
+  width: 18px !important;
+  height: 18px !important;
+  background: var(--color);
+  border-radius: 50% 50% 50% 2px;
+  box-shadow: 0 1px 5px #0005;
+}
+.pdf-mark.highlight {
+  background: var(--color);
+  opacity: 0.42;
+  mix-blend-mode: multiply;
+}
+.pdf-mark.area,
+.pdf-drawing {
+  border: 2px solid var(--color, var(--accent));
+  background: color-mix(in srgb, var(--color, var(--accent)) 14%, transparent);
+}
+.pdf-drawing {
+  pointer-events: none;
+  z-index: 6;
+}
+.pdf-mark.current {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}

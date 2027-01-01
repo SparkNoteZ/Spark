@@ -1,0 +1,82 @@
+{
+  "format": "spark",
+  "id": "c2d16143-ad31-4f45-97c6-bee21e0f8b30",
+  "blocks": [
+    {
+      "id": "290833d7-568d-4d84-a0ce-481ced3e08c0",
+      "before": "",
+      "type": "paragraph",
+      "version": 1,
+      "node": {
+        "type": "paragraph",
+        "attrs": {
+          "id": "290833d7-568d-4d84-a0ce-481ced3e08c0",
+          "direction": null,
+          "alignment": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Native [Native link][nid] and body.[^n1]"
+          }
+        ]
+      },
+      "original": "Native [Native link][nid] and body.[^n1]"
+    },
+    {
+      "id": "9b9264b9-118a-44a2-98f9-8c58aa5fc08b",
+      "before": "\n\n",
+      "type": "paragraph",
+      "version": 1,
+      "node": {
+        "type": "paragraph",
+        "attrs": {
+          "id": "9b9264b9-118a-44a2-98f9-8c58aa5fc08b",
+          "direction": null,
+          "alignment": null
+        },
+        "content": [
+          {
+            "type": "text",
+            "text": "Sibling paragraph"
+          }
+        ]
+      },
+      "original": "Sibling paragraph"
+    },
+    {
+      "id": "4d9b2d6f-9c6b-4258-a126-98637e4f01a4",
+      "before": "\n\n",
+      "type": "special",
+      "version": 1,
+      "node": {
+        "type": "special",
+        "attrs": {
+          "source": "[nid]: Other.md",
+          "id": "4d9b2d6f-9c6b-4258-a126-98637e4f01a4",
+          "direction": null,
+          "alignment": null
+        }
+      },
+      "original": "[nid]: Other.md"
+    },
+    {
+      "id": "e02ecf5d-13f7-490b-8903-254a8ba7d40c",
+      "before": "\n\n",
+      "type": "special",
+      "version": 1,
+      "node": {
+        "type": "special",
+        "attrs": {
+          "source": "[^n1]: Existing v3 footnote.",
+          "id": "e02ecf5d-13f7-490b-8903-254a8ba7d40c",
+          "direction": null,
+          "alignment": null
+        }
+      },
+      "original": "[^n1]: Existing v3 footnote."
+    }
+  ],
+  "version": 3,
+  "trailing": ""
+}

@@ -1,0 +1,142 @@
+/* Avoid transforming the workspace itself. Popovers use viewport coordinates. */
+@keyframes lift-panel {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes enter-side {
+  from {
+    opacity: 0;
+    translate: var(--slide-from, -10px) 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+    translate: 0 -3px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+}
+@keyframes shade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.editor .jump-destination,
+.pdf-mark.current.jump-destination {
+  --jump-ring: 0 0 0 3px var(--accent);
+  box-shadow: var(--jump-ring);
+}
+.editor .jump-destination {
+  --jump-ring: inset 0 0 0 2px var(--accent);
+  border-radius: 5px;
+}
+@keyframes jump-emphasis {
+  0%,
+  35% {
+    box-shadow: var(--jump-ring);
+  }
+  100% {
+    box-shadow: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) {
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    .jump-destination {
+      animation: jump-emphasis var(--jump-duration) ease-out var(--jump-delay);
+    }
+    .file .caret {
+      transition: rotate 150ms var(--ease);
+    }
+    .folder-children,
+    .study-card {
+      animation: shade-in 150ms ease-out;
+    }
+    .study-answer {
+      animation: lift-panel 140ms var(--ease);
+    }
+    .fixed-panel.sidebar,
+    .fixed-panel.inspector {
+      animation: enter-side 170ms var(--ease);
+    }
+    .fixed-panel.inspector,
+    main[dir="rtl"] .sidebar {
+      --slide-from: 10px;
+    }
+    main[dir="rtl"] .inspector {
+      --slide-from: -10px;
+    }
+    .pref-scroll,
+    .welcome section,
+    .toast,
+    .dv-tab.dv-active-tab,
+    .image-viewer {
+      animation: lift-panel 170ms var(--ease);
+    }
+    .context-card,
+    .action-list,
+    .modal,
+    .prose sup[data-foot]:hover::after {
+      animation: menu-in 145ms var(--ease);
+      transform-origin: top center;
+    }
+    .overlay,
+    .fixed-panel.surface,
+    .preview img,
+    .preview iframe,
+    .image-viewer::backdrop {
+      animation: shade-in 150ms ease-out;
+    }
+    button,
+    select,
+    .file,
+    .mode-switch button,
+    .media-frame img {
+      transition:
+        background-color 120ms ease,
+        color 120ms ease,
+        box-shadow 140ms ease,
+        border-color 120ms ease,
+        scale 120ms var(--ease);
+    }
+    button:active:not(:disabled, .block-handle) {
+      scale: 0.97;
+    }
+    .workspace aside svg {
+      transition: transform 140ms var(--ease);
+    }
+    .workspace aside button:hover svg {
+      transform: translateY(-1px) scale(1.06);
+    }
+  }
+}
+html[data-motion="off"] :is(*, *::before, *::after) {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

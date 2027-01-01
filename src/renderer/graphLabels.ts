@@ -1,0 +1,60 @@
+import { t } from "./store";
+
+const persian: Record<string, string> = {
+  "Attachments (images, PDFs)": "پیوست‌ها (تصویرها، PDFها)",
+  "Close graph (Esc)": "بستن گراف (Esc)",
+  "Collapse all": "جمع کردن همه",
+  "Collapse all folders": "جمع کردن همهٔ پوشه‌ها",
+  "Collapse folder": "جمع کردن پوشه",
+  "Color by": "رنگ بر اساس",
+  Depth: "عمق",
+  Display: "نمایش",
+  "Each folder is a node linked to what is inside it":
+    "هر پوشه یک گره است که به محتوای خودش پیوند دارد",
+  "Expand all": "باز کردن همه",
+  "Expand all folders": "باز کردن همهٔ پوشه‌ها",
+  "Expand folder": "باز کردن پوشه",
+  "Filter…": "پالایش…",
+  "Fit to screen": "هم‌اندازهٔ صفحه",
+  Folder: "پوشه",
+  "Folder — click to collapse": "پوشه — برای جمع کردن کلیک کنید",
+  Folders: "پوشه‌ها",
+  Graph: "گراف",
+  "Graph options": "گزینه‌های گراف",
+  Labels: "برچسب‌های متنی",
+  Link: "پیوند",
+  "Link arrows": "پیکان پیوندها",
+  "Link distance": "فاصلهٔ پیوندها",
+  Links: "پیوندها",
+  Local: "محلی",
+  "Local graph": "گراف محلی",
+  "Local graph of this note": "گراف محلی این یادداشت",
+  "No notes in this vault yet": "هنوز یادداشتی در این خزانه نیست",
+  "Node size": "اندازهٔ گره",
+  None: "هیچ",
+  Note: "یادداشت",
+  "Note labels from zoom": "نمایش نام یادداشت‌ها از بزرگ‌نمایی",
+  "Note links": "پیوند یادداشت‌ها",
+  "Notes without links": "یادداشت‌های بی‌پیوند",
+  "Only around the open note": "فقط اطراف یادداشت باز",
+  "Only what is near the open note": "فقط آنچه نزدیک یادداشت باز است",
+  Open: "باز کردن",
+  "Open a note to see its local graph":
+    "برای دیدن گراف محلی یک یادداشت باز کنید",
+  "Open folder note": "باز کردن یادداشت پوشه",
+  "Repel force": "نیروی دافعه",
+  "Reset options": "بازنشانی گزینه‌ها",
+  "Reveal in file tree": "نمایش در درخت فایل‌ها",
+  Show: "نمایش",
+  "Show only this folder": "فقط نمایش این پوشه",
+  Tag: "برچسب",
+  Tags: "برچسب‌ها",
+  Type: "نوع",
+  "[[links]] between notes (dashed)": "[[پیوندهای]] میان یادداشت‌ها (خط‌چین)",
+  "{notes} notes · {folders} folders · {edges} connections":
+    "{notes} یادداشت · {folders} پوشه · {edges} اتصال",
+};
+
+export function graphLabel(label: string) {
+  return t(label, persian[label] ?? label);
+}

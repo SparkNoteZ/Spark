@@ -1,0 +1,251 @@
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Verify and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Require a changelog entry on code changes
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --name-only "${{ github.event.pull_request.base.sha }}...HEAD" > /tmp/changes
+          if grep -Eq '^(src|packages|plugins)/' /tmp/changes; then
+            grep -Fxq 'docs/CHANGELOG.md' /tmp/changes
+          fi
+
+      - name: Verify release tag matches package.json version
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "Release tag $GITHUB_REF_NAME does not match package.json version v$version"
+            exit 1
+          fi
+
+      - uses: r-lib/actions/setup-tinytex@v2
+      - name: Install offline PDF dependencies
+        shell: bash
+        env:
+          TEXLIVE_PREFER_OWN: "1"
+        run: tlmgr install xetex pgf circuitikz lm lm-math amsmath unicode-math booktabs xepersian bidi fontspec geometry xcolor tools graphics zref auxhook letltxmacro infwarerr ltxcmds pdftexcmds kvoptions etoolbox
+
+      - name: Install dependencies and Electron
+        run: npm ci && npm run setup && npm run tex:prepare
+
+      - name: Run type check, lint, unit tests, and benchmark
+        run: npm run check && npm run benchmark
+
+      - name: Build production renderer bundle
+        run: npm run build
+
+      - name: Run desktop integration test suites
+        run: |
+          xvfb-run -a npm run smoke
+          xvfb-run -a node tests/desktop/profile.js
+          xvfb-run -a node tests/desktop/native-ui.js
+          xvfb-run -a node tests/desktop/vault-hub-ui.js
+          xvfb-run -a node tests/desktop/editor-ui.js
+          xvfb-run -a node tests/desktop/empty-block-hint.js
+          xvfb-run -a node tests/desktop/review-ui.js
+          xvfb-run -a node tests/desktop/reader.js
+          xvfb-run -a node tests/desktop/text-layout.js
+          xvfb-run -a node tests/desktop/reorder-ui.js
+          xvfb-run -a node tests/desktop/ui-consistency.js
+          xvfb-run -a node tests/desktop/code-entry.js
+          xvfb-run -a node tests/desktop/equations.js
+          xvfb-run -a node tests/desktop/circuits.js
+          xvfb-run -a node tests/desktop/interaction.js
+          xvfb-run -a node tests/desktop/list-editing.js
+          xvfb-run -a node tests/desktop/live-editing.js
+          xvfb-run -a node tests/desktop/workspace.js
+
+  build:
+    name: Build (${{ matrix.label }})
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            label: Linux x64
+            os: ubuntu-latest
+            artifact_name: spark-linux-x64
+          - platform: windows
+            label: Windows x64
+            os: windows-latest
+            artifact_name: spark-windows-x64
+          - platform: macos
+            label: macOS Apple Silicon (arm64)
+            os: macos-15
+            artifact_name: spark-macos-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: r-lib/actions/setup-tinytex@v2
+      - name: Install offline PDF dependencies
+        if: matrix.platform != 'windows'
+        shell: bash
+        env:
+          TEXLIVE_PREFER_OWN: "1"
+        run: tlmgr install xetex pgf circuitikz lm lm-math amsmath unicode-math booktabs xepersian bidi fontspec geometry xcolor tools graphics zref auxhook letltxmacro infwarerr ltxcmds pdftexcmds kvoptions etoolbox
+
+      - name: Install offline PDF dependencies (Windows)
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        env:
+          TEXLIVE_PREFER_OWN: "1"
+        run: tlmgr.bat install xetex pgf circuitikz lm lm-math amsmath unicode-math booktabs xepersian bidi fontspec geometry xcolor tools graphics zref auxhook letltxmacro infwarerr ltxcmds pdftexcmds kvoptions etoolbox
+
+      - name: Install dependencies and Electron
+        shell: bash
+        run: npm ci && npm run setup && npm run tex:prepare
+
+      - name: Build production renderer bundle
+        shell: bash
+        run: npm run build
+
+      - name: Build Linux AppImage (x64)
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: npx electron-builder --linux AppImage --x64 --publish never
+
+      - name: Build and verify Linux DEB and RPM packages (x64)
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rpm rpm2cpio cpio desktop-file-utils zstd
+          bash scripts/deb.sh
+          bash scripts/rpm.sh
+          bash tests/packaging/linux-packages.sh
+
+      - name: Smoke test packaged Linux AppImage
+        if: matrix.platform == 'linux'
+        shell: bash
+        run: APPIMAGE_EXTRACT_AND_RUN=1 SPARK_BINARY=$(realpath release/*.AppImage) xvfb-run -a npm run smoke
+
+      - name: Build Windows installer (x64)
+        if: matrix.platform == 'windows'
+        shell: bash
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npx electron-builder --win nsis --x64 --publish never
+
+      - name: Build macOS package (Apple Silicon arm64 only)
+        if: matrix.platform == 'macos'
+        shell: bash
+        env:
+          CSC_LINK: ${{ secrets.CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
+        run: |
+          if [ -n "${CSC_LINK:-}" ]; then
+            npx electron-builder --mac dmg zip --arm64 --publish never
+          else
+            unset CSC_LINK CSC_KEY_PASSWORD
+            npx electron-builder --mac dmg zip --arm64 --publish never \
+              --config.mac.identity="-" \
+              --config.mac.hardenedRuntime=false
+          fi
+
+      - name: Verify macOS binary architecture is arm64 only
+        if: matrix.platform == 'macos'
+        shell: bash
+        run: |
+          app_bin="release/mac-arm64/Spark.app/Contents/MacOS/Spark"
+          if [ ! -f "$app_bin" ]; then
+            echo "Could not find built Spark.app binary under release/"
+            exit 1
+          fi
+          archs=$(lipo -archs "$app_bin")
+          echo "Detected macOS architectures ($app_bin): $archs"
+          if [ "$archs" != "arm64" ]; then
+            echo "Expected arm64-only macOS binary, got: $archs"
+            exit 1
+          fi
+
+      - name: Upload Linux release artifacts
+        if: matrix.platform == 'linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          if-no-files-found: error
+          path: |
+            release/*.AppImage
+            release/*.deb
+            release/*.rpm
+            release/latest-linux.yml
+
+      - name: Upload Windows release artifacts
+        if: matrix.platform == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          if-no-files-found: error
+          path: |
+            release/*.exe
+            release/*.exe.blockmap
+            release/latest.yml
+
+      - name: Upload macOS release artifacts
+        if: matrix.platform == 'macos'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact_name }}
+          if-no-files-found: error
+          path: |
+            release/*.dmg
+            release/*.dmg.blockmap
+            release/*.zip
+            release/*.zip.blockmap
+            release/latest-mac.yml
+
+  release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all platform build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+          merge-multiple: true
+
+      - name: Publish verified release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -lh dist-release
+          files=(dist-release/*)
+          gh release create "$GITHUB_REF_NAME" \
+            --repo "$GITHUB_REPOSITORY" \
+            --verify-tag \
+            --generate-notes \
+            "${files[@]}"

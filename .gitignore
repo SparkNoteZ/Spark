@@ -1,0 +1,14 @@
+node_modules/
+release/
+dist/
+*.log
+
+/vendor/texlive/
+
+# Local tooling and environment files
+/.agents/
+/.aws/
+/.codex/
+.env
+.env.*
+!.env.example

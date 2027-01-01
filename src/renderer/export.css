@@ -1,0 +1,403 @@
+.workspace:has(.export-inspector) {
+  --export-width: clamp(300px, min(46vw, calc(100vw - 560px)), 820px);
+}
+
+.fixed-panel.export-inspector {
+  width: var(--export-width);
+}
+
+.workspace:has(.export-inspector) .sidebar {
+  max-width: max(150px, calc(100vw - var(--export-width) - 405px));
+}
+
+.export-inspector .fixed-body {
+  overflow: hidden;
+}
+
+.export {
+  container: spark-export / inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--bg);
+  font-size: 13px;
+}
+
+.export-preview-toolbar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-height: 39px;
+  padding-inline: 8px 4px;
+  gap: 3px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.export-preview-toolbar button {
+  min-height: 27px;
+  padding: 4px 6px;
+  gap: 4px;
+  color: var(--sub);
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.export-preview-toolbar button:hover,
+.export-preview-toolbar button:focus-visible {
+  color: var(--ink);
+}
+
+.export-preview-status {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.export-preview-status > span,
+.export-preview-status > button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.export-preview-status > span {
+  color: var(--sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.export-preview-status .export-status-ready {
+  max-width: 100%;
+  overflow: hidden;
+  color: light-dark(#187351, #76c5a0);
+}
+
+.export-preview-status .export-status-error {
+  color: light-dark(#9c1c42, #f095ac);
+}
+
+.export-preview-actions,
+.export-zoom {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.export-zoom {
+  padding-inline-end: 3px;
+  border-inline-end: 1px solid var(--line);
+}
+
+.export-zoom .export-zoom-value {
+  justify-content: center;
+  font-variant-numeric: tabular-nums;
+  min-width: 36px;
+}
+
+.export .export-theme-trigger {
+  max-width: 105px;
+}
+
+.export-theme-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.export-theme-trigger > svg {
+  flex-shrink: 0;
+}
+
+.export .export-download-trigger {
+  color: var(--accent-ink);
+  background: var(--tint);
+}
+
+.export .export-download-trigger:hover,
+.export .export-download-trigger:focus-visible {
+  color: var(--accent-ink);
+  background: color-mix(in srgb, var(--accent) 21%, var(--bg));
+}
+
+.export-page-trigger {
+  anchor-name: --spark-page;
+}
+.export-settings-trigger {
+  anchor-name: --spark-export-settings;
+}
+.export-download-trigger {
+  anchor-name: --spark-export-action;
+}
+
+.export-preview-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  background: var(--panel);
+}
+
+.export .preview {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.export .pdfViewer {
+  --page-margin: 14px auto 34px;
+  --page-border: 0 solid transparent;
+  width: max-content;
+  min-width: 100%;
+  padding: 6px 0 0;
+}
+
+.export .pdfViewer .page {
+  box-sizing: content-box;
+  overflow: visible;
+  border-radius: 2px;
+  box-shadow:
+    0 1px 4px #15132322,
+    0 6px 18px #15132317;
+}
+
+.export .pdfViewer .page::before {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
+  content: attr(data-page-number);
+  text-align: center;
+  font-size: 11px;
+  color: var(--sub);
+  pointer-events: none;
+}
+
+.export-preview-message {
+  position: absolute;
+  inset: 0 0 auto;
+  margin: 0;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+
+.export-preview-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--sub);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .export-spinner {
+    animation: export-spin 1s linear infinite;
+  }
+}
+
+@keyframes export-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.export-popover {
+  position: fixed;
+  inset: auto;
+  margin: 4px 0 0;
+  justify-self: end;
+  align-self: start;
+  max-height: min(70vh, 550px);
+  max-width: calc(100vw - 16px);
+  overflow: auto;
+  padding: 6px;
+  color: var(--ink);
+  background: var(--menu-surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 6px 22px #15132326;
+  position-area: block-end span-inline-start;
+  position-try-fallbacks: flip-inline, flip-block;
+}
+
+.export-page-menu {
+  position-anchor: --spark-page;
+  position-area: block-end span-inline-end;
+  justify-self: start;
+}
+
+.export-page-menu form,
+.export-page-menu label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export-page-menu input {
+  width: 4em;
+}
+
+.export-settings {
+  position-anchor: --spark-export-settings;
+  width: 305px;
+  padding: 12px;
+}
+
+.export-settings h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+}
+
+.export-fields {
+  display: grid;
+  gap: 6px;
+}
+
+.export-fields label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(60px, 43%);
+  align-items: center;
+  gap: 8px;
+}
+
+.export-fields input:not([type="checkbox"]),
+.export-fields select {
+  width: 100%;
+  min-width: 0;
+}
+
+.export-presets {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.export-presets select {
+  max-width: 100%;
+}
+
+.export-action {
+  position-anchor: --spark-export-action;
+  width: 207px;
+  padding: 6px;
+}
+
+.export-action small {
+  display: block;
+  margin: 4px 6px;
+  color: var(--sub);
+}
+
+.export-formats {
+  border: 0;
+  padding: 0 0 4px;
+  margin: 0 0 5px;
+  border-bottom: 1px solid var(--line);
+}
+
+.export-formats label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 29px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.export-formats label:hover {
+  background: var(--hover);
+}
+
+.export-action .primary {
+  width: 100%;
+  justify-content: center;
+  min-height: 30px;
+}
+
+.export-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.compact-theme-icon {
+  display: none;
+}
+@container spark-export (max-width: 475px) {
+  .export .export-download-trigger > span {
+    display: none;
+  }
+}
+
+@container spark-export (max-width: 415px) {
+  .export-preview-status > button {
+    gap: 3px;
+    padding-inline: 2px;
+  }
+
+  .export .export-theme-trigger {
+    max-width: 70px;
+  }
+
+  .export-preview-toolbar button:not(.export-zoom-value) {
+    padding-inline: 4px;
+  }
+}
+
+@container spark-export (max-width: 370px) {
+  .export-preview-toolbar {
+    gap: 1px;
+    padding-inline: 4px;
+  }
+  .export-theme-trigger > span {
+    display: none;
+  }
+  .compact-theme-icon {
+    display: block;
+  }
+  .export-preview-status > span {
+    gap: 2px;
+  }
+  .export-render-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .export-preview-status svg {
+    flex: none;
+  }
+
+  .export-preview-actions {
+    gap: 0;
+  }
+  .export-preview-status {
+    font-size: 11px;
+  }
+}
+
+.export-zoom button[aria-pressed="true"] {
+  background: var(--accent);
+  color: white;
+}
+
+.pdf-magnifier {
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  width: min(220px, 90vw, 90vh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  outline: 2px solid var(--accent);
+  box-shadow: 0 5px 22px #0004;
+  background: white;
+}

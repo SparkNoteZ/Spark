@@ -1,0 +1,1474 @@
+@import "prosemirror-view/style/prosemirror.css";
+@import "prosemirror-tables/style/tables.css";
+
+.surface.native-surface {
+  overflow: auto;
+  scroll-padding: 56px;
+  scrollbar-gutter: stable;
+}
+.spark-page.ProseMirror {
+  --page-pad-x: clamp(44px, 6cqw, 82px);
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100%;
+  max-width: var(--measure, 980px);
+  margin: auto;
+  padding: 28px var(--page-pad-x) 32vh;
+  font-size: var(--size, 17px);
+  line-height: var(--leading, 1.7);
+  font-family: var(--note-font), "Vazirmatn", system-ui, sans-serif;
+  color: var(--ink);
+  caret-color: var(--accent);
+  outline: none;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@container (max-width: 430px) {
+  .spark-page.ProseMirror {
+    --page-pad-x: 35px;
+    padding-right: 16px;
+    padding-top: 18px;
+  }
+}
+.spark-page [dir="rtl"] {
+  font-family: "Spark Sans", var(--note-font), system-ui, sans-serif;
+}
+.spark-page > [data-block-id] {
+  margin: 0 0 0.7em;
+  min-height: 1.65em;
+}
+.spark-page
+  :is(
+    [data-block-id],
+    p,
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    ul,
+    ol,
+    blockquote
+  )[data-indent] {
+  margin-inline-start: calc(var(--block-indent, 0) * 1.75em);
+}
+.spark-page > h1[data-block-id] {
+  margin-bottom: 0.45em;
+  line-height: 1.25;
+}
+.spark-page > h2[data-block-id] {
+  margin-bottom: 0.4em;
+  line-height: 1.32;
+}
+.spark-page > :is(h3, h4, h5, h6)[data-block-id] {
+  margin-bottom: 0.35em;
+  line-height: 1.4;
+}
+.spark-page hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 1.4em 0;
+}
+
+/* Block handle sits out of flow in the left gutter so it never shifts text. */
+.spark-page .block-handle {
+  position: absolute;
+  left: calc(var(--page-pad-x) - 32px);
+  margin-top: 2px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--muted);
+  opacity: 0;
+  cursor: grab;
+  font-size: 15px;
+  line-height: 1;
+  z-index: 2;
+  transition:
+    opacity 0.14s ease,
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+/* Keep the table grip outside the horizontal scroll container. */
+.spark-page .block-handle:has(+ .tableWrapper) {
+  margin-top: 8px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+.spark-page .block-handle:has(+ h1) {
+  margin-top: 8px;
+}
+.spark-page .block-handle:has(+ h2) {
+  margin-top: 5px;
+}
+.spark-page .block-handle:has(+ .active-block:not(.tableWrapper)) {
+  opacity: 0.52;
+}
+.spark-page .block-handle:hover,
+.spark-page .block-handle:focus-visible,
+.spark-page .block-handle:has(+ [data-block-id]:not(.tableWrapper):hover) {
+  opacity: 1;
+}
+.spark-page .block-handle:hover,
+.spark-page .block-handle:focus-visible {
+  color: var(--accent-ink);
+  background: var(--tint);
+}
+
+.spark-page .block-handle:is(:active, .is-dragging) {
+  opacity: 1;
+  cursor: grabbing;
+  background: var(--accent);
+  color: var(--panel);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .spark-page .block-handle {
+    transition:
+      opacity 140ms ease,
+      background-color 120ms ease,
+      color 120ms ease,
+      transform 160ms var(--ease),
+      box-shadow 160ms ease;
+  }
+  html:not([data-motion="off"])
+    .spark-page
+    .block-handle:is(:hover, :focus-visible) {
+    transform: translateY(-1px) scale(1.1);
+    box-shadow: 0 2px 6px var(--line);
+  }
+  html:not([data-motion="off"])
+    .spark-page
+    .block-handle:is(:active, .is-dragging) {
+    transform: scale(0.94) rotate(-6deg);
+  }
+}
+
+.spark-page .ProseMirror-selectednode {
+  outline: 2px solid var(--accent);
+  border-radius: 6px;
+}
+
+/* Lists and task checkboxes */
+.spark-page ul,
+.spark-page ol {
+  padding-inline-start: 1.65em;
+  margin: 0 0 0.75em;
+}
+.spark-page li > ul,
+.spark-page li > ol {
+  margin-top: 0.25em;
+  margin-bottom: 0;
+}
+.spark-page ul ul {
+  list-style-type: circle;
+}
+.spark-page ul ul ul {
+  list-style-type: square;
+}
+.spark-page ol ol {
+  list-style-type: lower-alpha;
+}
+.spark-page ol ol ol {
+  list-style-type: lower-roman;
+}
+.spark-page li {
+  margin-bottom: 0.25em;
+}
+.spark-page li > p {
+  margin: 0;
+}
+.spark-page .task-toggle {
+  float: inline-start;
+  margin-block-start: calc((1lh - 16px) / 2);
+  margin-inline-end: 9px;
+  margin-inline-start: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.spark-page li:has(> .task-toggle) {
+  list-style: none;
+  margin-inline-start: -1.45em;
+}
+/* Keep full indentation for nested task items so Tab-indented sub-tasks
+ * visibly nest under their parent item instead of cancelling the list padding. */
+.spark-page li :is(ul, ol) > li:has(> .task-toggle) {
+  margin-inline-start: 0;
+}
+.spark-page li:has(> .task-toggle:checked) > p {
+  text-decoration: line-through;
+  color: var(--sub);
+}
+
+/* Native ProseMirror code blocks */
+.spark-page .code-block-card {
+  direction: ltr;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  overflow: hidden;
+}
+.spark-page .code-block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--panel);
+  font-family: var(--font, system-ui), "Vazirmatn", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.spark-page .code-language,
+.spark-page .code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  min-height: 24px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--sub);
+  background: transparent;
+}
+.spark-page .code-language::after {
+  content: "⌄";
+  font-size: 12px;
+  opacity: 0.7;
+}
+.spark-page .code-language:disabled::after {
+  display: none;
+}
+.spark-page .code-language:hover:not(:disabled),
+.spark-page .code-copy:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.spark-page .code-block-card pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  padding: 12px 15px;
+  font-family:
+    "Spark Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  font-size: 0.87em;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* Native ProseMirror tables */
+.spark-page .tableWrapper {
+  overflow-x: auto;
+  margin-bottom: 0.8em;
+}
+.spark-page table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.94em;
+}
+.spark-page th,
+.spark-page td {
+  min-width: 56px;
+  vertical-align: top;
+  padding: 8px 11px;
+  border: 1px solid var(--line);
+  text-align: start;
+}
+.spark-page th {
+  background: var(--panel);
+  font-weight: 620;
+}
+.spark-page :is(td, th) p {
+  margin: 0;
+}
+.spark-page .selectedCell:after {
+  background: var(--tint);
+  opacity: 0.62;
+}
+.spark-page .column-resize-handle {
+  background: var(--accent);
+}
+.spark-page.resize-cursor {
+  cursor: col-resize;
+}
+
+/* Links, tokens, inline math, and host widgets */
+.spark-page a[data-destination] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  cursor: pointer;
+}
+.spark-page .spark-token {
+  display: inline;
+}
+/* Keep image tokens in the inline flow without block-in-inline splits that
+ * create phantom empty lines above the image and below its caption. */
+.spark-page .spark-token:has(.media-frame) {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.spark-page .spark-token :is(section, article, p),
+.spark-page .spark-token section > div:not(:has(.embedded)) {
+  display: inline;
+}
+.spark-page .spark-token .inline-math {
+  display: inline;
+  direction: ltr;
+  unicode-bidi: isolate;
+  padding: 1px 4px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+.spark-page .spark-token .inline-math:hover {
+  background: var(--tint);
+}
+.spark-page .spark-widget .equation {
+  cursor: pointer;
+  border-radius: 8px;
+  padding: 8px 10px;
+  transition: background-color 0.12s ease;
+}
+.spark-page .spark-widget .equation:hover {
+  background: var(--panel);
+}
+.spark-page .spark-token img {
+  max-width: 100%;
+}
+.spark-page .spark-widget {
+  white-space: normal;
+}
+.spark-page .spark-widget [contenteditable] {
+  outline-color: var(--accent);
+}
+
+/* Quotes, columns, and callout panels */
+.spark-page blockquote {
+  margin: 0 0 0.7em;
+  padding: 12px 16px;
+  color: var(--ink);
+  background: var(--tint);
+  border: 1px solid color-mix(in srgb, var(--accent) 18%, var(--line));
+  border-inline-start: 3.5px solid var(--accent);
+  border-radius: var(--radius-md);
+}
+.spark-page blockquote p {
+  min-height: 1.6em;
+  margin-bottom: 0.45em;
+}
+.spark-page blockquote > :last-child {
+  margin-bottom: 0;
+}
+.spark-page .native-columns-wrap {
+  position: relative;
+}
+.spark-page .native-columns {
+  display: grid;
+  grid-template-columns: minmax(0, var(--left)) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.spark-page .column-split-grip {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: var(--left);
+  transform: translateX(-50%);
+  width: 10px;
+  padding: 0;
+  border-radius: 6px;
+  cursor: col-resize;
+  touch-action: none;
+  opacity: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.14s ease;
+}
+.spark-page .column-split-grip::after {
+  content: "";
+  width: 3px;
+  height: 34px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.spark-page .native-columns-wrap:is(:hover, :focus-within) .column-split-grip,
+.spark-page .column-split-grip:active {
+  opacity: 1;
+}
+.spark-page .native-column {
+  min-width: 0;
+  padding: 10px 14px;
+  border: 1px solid var(--line-subtle);
+  background: var(--surface);
+  border-radius: var(--radius-md);
+  transition: border-color 0.14s ease;
+}
+.spark-page .native-column:is(:hover, :focus-within) {
+  border-color: var(--line);
+}
+.spark-page .native-panel {
+  --panel-ink: color-mix(
+    in srgb,
+    var(--panel-accent, var(--accent)) 68%,
+    var(--ink)
+  );
+  display: block;
+  width: auto;
+  padding: 12px 16px;
+  color: var(--ink);
+  background: color-mix(
+    in srgb,
+    var(--panel-accent, var(--accent)) 9%,
+    var(--bg)
+  );
+  border: 1px solid
+    color-mix(in srgb, var(--panel-accent, var(--accent)) 22%, var(--line));
+  border-inline-start: 3.5px solid var(--panel-accent, var(--accent));
+  border-radius: var(--radius-md);
+}
+:root[data-theme="dark"] .spark-page .native-panel {
+  --panel-ink: color-mix(
+    in srgb,
+    var(--panel-accent, var(--accent)) 38%,
+    var(--ink)
+  );
+  background: color-mix(
+    in srgb,
+    var(--panel-accent, var(--accent)) 14%,
+    var(--bg)
+  );
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .spark-page .native-panel {
+    --panel-ink: color-mix(
+      in srgb,
+      var(--panel-accent, var(--accent)) 38%,
+      var(--ink)
+    );
+    background: color-mix(
+      in srgb,
+      var(--panel-accent, var(--accent)) 14%,
+      var(--bg)
+    );
+  }
+}
+.spark-page .callout-panel.quote {
+  --panel-accent: var(--accent);
+}
+.spark-page .panel-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-family: var(--font, system-ui), "Vazirmatn", system-ui, sans-serif;
+  line-height: 1.4;
+}
+.spark-page .plain-panel .panel-header {
+  opacity: 0;
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+  transition: opacity 0.14s ease;
+}
+.spark-page .plain-panel:is(:hover, :focus-within) .panel-header {
+  opacity: 1;
+  height: auto;
+  margin-bottom: 8px;
+  overflow: visible;
+}
+.spark-page .callout-fold-btn {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  color: var(--sub);
+  flex-shrink: 0;
+}
+.spark-page .callout-fold-btn:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.spark-page .callout-panel.is-collapsed .panel-header {
+  margin-bottom: 0;
+}
+.spark-page .callout-kind-btn {
+  padding: 3px 9px;
+  min-height: 26px;
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  font-weight: 620;
+  color: var(--panel-ink);
+  background: color-mix(
+    in srgb,
+    var(--panel-accent, var(--accent)) 14%,
+    transparent
+  );
+  flex-shrink: 0;
+}
+.spark-page .callout-kind-btn:hover:not(:disabled) {
+  background: color-mix(
+    in srgb,
+    var(--panel-accent, var(--accent)) 22%,
+    transparent
+  );
+}
+.spark-page .callout-kind-btn:disabled {
+  opacity: 1;
+}
+.spark-page .callout-title-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 2px 4px;
+  font-family: var(--note-font), "Vazirmatn", system-ui, sans-serif;
+  font-weight: 620;
+  font-size: 0.96em;
+  line-height: 1.45;
+  color: var(--ink);
+  outline: none;
+}
+.spark-page .callout-title-input::placeholder {
+  color: var(--muted);
+  font-weight: 450;
+}
+.spark-page .callout-title-text {
+  font-family: var(--note-font), "Vazirmatn", system-ui, sans-serif;
+  font-size: 0.96em;
+  font-weight: 620;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.spark-page .panel-body {
+  color: var(--ink);
+}
+.spark-page .panel-swatch-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.spark-page .panel-swatch-dot {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border-radius: 50%;
+}
+.spark-page .panel-swatch-dot[aria-pressed="true"] {
+  outline: 2px solid var(--ink);
+  outline-offset: 1px;
+}
+.spark-page .panel-convert-btn {
+  font-size: 12px;
+  padding: 2px 8px;
+  min-height: 24px;
+  border-radius: var(--radius-sm);
+  color: var(--sub);
+  margin-inline-start: auto;
+}
+.spark-page :is(.native-column, .native-panel) p {
+  min-height: 1.6em;
+  margin-bottom: 0.45em;
+}
+.spark-page :is(.native-column, .native-panel, .panel-body) > :last-child {
+  margin-bottom: 0;
+}
+
+/* Native in-place YAML properties card */
+.spark-page .yaml-properties {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font, system-ui), "Vazirmatn", system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.spark-page .yaml-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 34px;
+  padding: 5px 11px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line-subtle);
+}
+.spark-page .yaml-toggle {
+  padding: 2px 6px;
+  font-size: 12.5px;
+  font-weight: 620;
+  color: var(--sub);
+  border-radius: var(--radius-sm);
+}
+.spark-page .yaml-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 11px;
+}
+.spark-page .yaml-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 4px;
+  border-radius: var(--radius-sm);
+}
+.spark-page .yaml-row:hover {
+  background: var(--hover);
+}
+.spark-page .yaml-key {
+  min-width: 100px;
+  max-width: 34%;
+  font-size: 12.5px;
+  font-weight: 560;
+  color: var(--sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spark-page .yaml-row .yaml-raw {
+  flex: 1;
+  min-width: 0;
+  white-space: pre-wrap;
+  margin: 0;
+  font-size: 12.5px;
+}
+.spark-page .yaml-val {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 4px 8px;
+  font-size: 13px;
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+}
+.spark-page .yaml-val:focus {
+  border-color: var(--accent);
+  background: var(--bg);
+}
+.spark-page .yaml-del {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  opacity: 0;
+  color: var(--sub);
+}
+.spark-page .yaml-row:is(:hover, :focus-within) .yaml-del {
+  opacity: 1;
+}
+.spark-page .yaml-del:hover {
+  color: var(--danger);
+  background: var(--danger-tint);
+}
+.spark-page .yaml-add-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line-subtle);
+}
+.spark-page .yaml-new-key,
+.spark-page .yaml-new-val {
+  flex: 1;
+  font-size: 12.5px;
+  padding: 5px 8px;
+}
+.spark-page .yaml-add-btn {
+  font-size: 12.5px;
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Native in-place inline & display math editors */
+.spark-page .math-inline-editor {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 4px;
+  margin-inline: 2px;
+  border: 1px solid var(--accent);
+  border-radius: 7px;
+  background: var(--bg);
+  vertical-align: baseline;
+  box-shadow: var(--shadow-sm);
+}
+.spark-page .math-inline-editor textarea {
+  border: 0;
+  outline: none;
+  background: transparent;
+  resize: none;
+  padding: 2px 3px;
+  margin: 0;
+  font-family: "Spark Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.88em;
+  line-height: 1.4;
+  min-width: 4ch;
+  color: var(--ink);
+}
+.spark-page .math-inline-editor button.primary {
+  padding: 2px 6px;
+  font-size: 12px;
+  border-radius: 5px;
+}
+.spark-page .math-inline-preview {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--menu-surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 5px 10px;
+  z-index: 40;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.spark-page .math-block-editor {
+  width: 100%;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  padding: 12px 14px;
+  box-shadow: var(--shadow-sm);
+}
+.spark-page .math-block-editor textarea {
+  width: 100%;
+  margin: 8px 0;
+  padding: 9px 11px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  font-family: "Spark Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13.5px;
+  line-height: 1.55;
+  resize: vertical;
+}
+.spark-page .math-block-footer {
+  gap: 8px;
+  font-size: 12px;
+}
+
+/* Native in-place footnote & reference definition rows */
+.spark-page .native-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  border-top: 1px solid var(--line-subtle);
+  padding: 8px 0;
+  font-size: 0.9em;
+  color: var(--sub);
+}
+.spark-page .native-ref-def {
+  align-items: center;
+  border: 1px solid var(--line-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  padding: 5px 10px;
+}
+.spark-page .fn-badge {
+  flex-shrink: 0;
+  margin-top: 3px;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--tint);
+  color: var(--accent-ink);
+  font-family: var(--font, system-ui), "Vazirmatn", system-ui, sans-serif;
+  font-size: 11.5px;
+  font-weight: 620;
+  line-height: 1.3;
+  cursor: pointer;
+}
+.spark-page .native-ref-def .fn-badge {
+  margin-top: 0;
+}
+.spark-page .fn-inline-input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  resize: none;
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font: inherit;
+  line-height: 1.55;
+  overflow: hidden;
+}
+.spark-page .fn-inline-input:focus {
+  border-color: var(--accent);
+  background: var(--bg);
+  outline: none;
+}
+.spark-page .ref-def-input {
+  font-family:
+    "Spark Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  font-size: 12.5px;
+  color: var(--sub);
+}
+.spark-page .ref-def-input:focus {
+  color: var(--ink);
+}
+
+/* Native in-place Mermaid diagram & HTML cards */
+.spark-page .diagram-card,
+.spark-page .html-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+}
+.spark-page .diagram-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--panel);
+  font-family: var(--font, system-ui), "Vazirmatn", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.spark-page .diagram-label {
+  font-weight: 600;
+  color: var(--sub);
+}
+.spark-page .diagram-tabs {
+  display: flex;
+  gap: 3px;
+}
+.spark-page .diagram-tabs button {
+  padding: 2px 9px;
+  min-height: 24px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  color: var(--sub);
+}
+.spark-page .diagram-tabs button[aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+.spark-page .diagram-body {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.spark-page .diagram-body.mode-split {
+  grid-template-columns: 1fr 1fr;
+}
+.spark-page .diagram-preview {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  min-height: 60px;
+}
+.spark-page .diagram-editor textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  font-family:
+    "Spark Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ink);
+  resize: vertical;
+}
+.spark-page .html-preview {
+  min-height: 32px;
+  overflow: auto;
+  color: var(--ink);
+}
+
+/* Native in-place embed card */
+.spark-page .spark-token .embed-card {
+  display: block;
+  margin: 0.45em 0;
+}
+.spark-page .embed-card {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  color: var(--ink);
+  overflow: hidden;
+}
+.spark-page .embed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  padding: 5px 11px;
+  border-bottom: 1px solid var(--line-subtle);
+  background: var(--panel);
+  font-family: var(--font, system-ui), "Vazirmatn", system-ui, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+.spark-page .embed-target-label {
+  font-weight: 600;
+  color: var(--sub);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.spark-page .embed-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.spark-page .embed-actions button {
+  padding: 2px 8px;
+  min-height: 24px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  color: var(--sub);
+}
+.spark-page .embed-actions button:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+.spark-page .embed-actions button.danger:hover {
+  background: var(--danger-tint);
+  color: var(--danger);
+}
+.spark-page .embed-picker {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.spark-page .embed-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.spark-page .embed-picker-row button.primary {
+  padding: 4px 11px;
+  min-height: 28px;
+  font-size: 12.5px;
+  border-radius: var(--radius-sm);
+}
+.spark-page .embed-target-input {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.spark-page .embed-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.spark-page .embed-suggestion {
+  padding: 3px 8px;
+  font-size: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+}
+.spark-page .embed-suggestion:hover {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  color: var(--accent-ink);
+}
+.spark-page .embed-body {
+  padding: 12px 14px;
+  color: var(--ink);
+  font-family: var(--note-font), "Vazirmatn", system-ui, sans-serif;
+  font-size: 0.94em;
+  line-height: var(--leading, 1.7);
+}
+.spark-page .embed-body > section,
+.spark-page .embed-body .embedded {
+  display: block;
+}
+.spark-page .embed-body .embedded {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  border-radius: 0;
+}
+.spark-page .embed-empty {
+  font-family: var(--font, system-ui), "Vazirmatn", system-ui, sans-serif;
+  color: var(--sub);
+  font-size: 13px;
+}
+.spark-page .ref-def-badge {
+  cursor: default;
+}
+.spark-page .ref-def-readonly {
+  font-family:
+    "Spark Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    monospace;
+  font-size: 12.5px;
+  color: var(--sub);
+}
+
+/* Native table wrapper with direct + row/column strips */
+.spark-page .tableWrapper.has-table-controls {
+  position: relative;
+  padding-inline-end: 24px;
+  padding-bottom: 24px;
+}
+.spark-page .table-add-row,
+.spark-page .table-add-col {
+  position: absolute;
+  padding: 0;
+  justify-content: center;
+  border-radius: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line-subtle);
+  color: var(--sub);
+  font-size: 14px;
+  opacity: 0;
+  transition:
+    opacity 0.14s ease,
+    background-color 0.12s ease,
+    color 0.12s ease;
+}
+.spark-page
+  .tableWrapper.has-table-controls:is(:hover, :focus-within)
+  :is(.table-add-row, .table-add-col) {
+  opacity: 1;
+}
+.spark-page .table-add-row:hover,
+.spark-page .table-add-col:hover {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+  color: var(--accent-ink);
+}
+.spark-page .table-add-row {
+  inset-inline-start: 0;
+  bottom: 0;
+  height: 19px;
+  width: calc(100% - 24px);
+}
+.spark-page .table-add-col {
+  inset-inline-end: 0;
+  top: 0;
+  width: 19px;
+  height: calc(100% - 24px);
+}
+
+/* Floating selection bubble toolbar & inline link bar */
+.selection-toolbar[hidden],
+.selection-color-popover[hidden],
+.link-bar[hidden],
+.spark-page [hidden] {
+  display: none !important;
+}
+.selection-toolbar,
+.selection-color-popover,
+.link-bar {
+  position: fixed;
+  z-index: 6100;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 4px;
+  background: var(--menu-surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  font-family: var(--font, system-ui), "Vazirmatn", system-ui, sans-serif;
+  font-size: 12.5px;
+}
+.selection-toolbar button {
+  width: 25px;
+  height: 25px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 560;
+}
+.selection-toolbar button svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+.selection-toolbar button.selection-turn-into {
+  width: auto;
+  padding: 0 6px;
+  gap: 3px;
+  white-space: nowrap;
+  font-size: 11.5px;
+}
+.selection-toolbar button.selection-turn-into svg {
+  width: 11px;
+  height: 11px;
+  color: var(--sub);
+}
+.selection-divider {
+  width: 1px;
+  height: 14px;
+  margin: 0 2px;
+  background: var(--line);
+  flex-shrink: 0;
+}
+.selection-toolbar button[aria-pressed="true"],
+.selection-toolbar button[aria-expanded="true"],
+.selection-toolbar button:hover {
+  background: var(--tint);
+  color: var(--accent-ink);
+}
+.selection-color-popover {
+  z-index: 6200;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px 10px;
+}
+.selection-color-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.selection-color-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--sub);
+}
+.selection-color-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.selection-swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--swatch, var(--ink));
+  font-size: 12px;
+  font-weight: 700;
+}
+.selection-swatch.highlight {
+  background: var(--swatch);
+  border-color: color-mix(in srgb, var(--swatch) 55%, var(--line));
+}
+.selection-swatch.reset {
+  color: var(--sub);
+  font-weight: 500;
+}
+.selection-swatch:hover {
+  border-color: var(--accent);
+  transform: scale(1.06);
+}
+.link-bar {
+  flex-direction: column;
+  align-items: stretch;
+  padding: 6px 8px;
+  gap: 6px;
+  max-width: min(440px, 92vw);
+}
+.link-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.link-bar-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line-subtle);
+}
+.link-bar-suggestion {
+  height: auto !important;
+  padding: 3px 8px !important;
+  font-size: 12px !important;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink) !important;
+}
+.link-bar-suggestion:hover {
+  background: var(--tint);
+  border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+  color: var(--accent-ink) !important;
+}
+.link-bar input {
+  font-size: 13px;
+  padding: 4px 8px;
+  min-width: 195px;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+}
+.link-bar button {
+  height: 28px;
+  padding: 0 9px;
+  font-size: 12.5px;
+  border-radius: var(--radius-sm);
+  color: var(--sub);
+  white-space: nowrap;
+}
+.link-bar button.primary {
+  color: #ffffff;
+  background: var(--action-fill);
+  padding: 0 11px;
+  font-weight: 560;
+}
+.link-bar button.primary:hover:not(:disabled) {
+  color: #ffffff;
+  background: var(--action-hover);
+}
+.link-bar button:hover:not(.primary) {
+  color: var(--ink);
+}
+
+@media (max-width: 680px) {
+  .spark-page .native-columns,
+  .spark-page .diagram-body.mode-split {
+    grid-template-columns: 1fr;
+  }
+  .spark-page .column-split-grip {
+    display: none;
+  }
+}
+
+/* Move the content and its grip together without altering the editable tree. */
+.spark-page > [data-block-id] {
+  position: relative;
+}
+.spark-page .block-handle,
+.spark-page .table-grips button {
+  touch-action: none;
+  user-select: none;
+}
+.block-reorder,
+.block-reorder * {
+  cursor: grabbing !important;
+  user-select: none !important;
+}
+.reorder-destination {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1000;
+  background: var(--accent);
+  border-radius: 4px;
+  box-shadow: 0 0 0 1px var(--bg);
+}
+.spark-page[contenteditable="true"] .tableWrapper.has-table-controls {
+  padding-top: 22px;
+  padding-inline-start: 22px;
+}
+.spark-page[contenteditable="false"]
+  :is(.table-add-col, .table-add-row, .table-grips) {
+  display: none;
+}
+.spark-page .table-grips button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 6px;
+  font: 15px/1 var(--font);
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  cursor: grab;
+  opacity: 0;
+}
+.spark-page .table-grips button:is(:hover, :focus-visible, .is-dragging) {
+  color: var(--accent-ink);
+  background: var(--tint);
+  border-color: var(--accent);
+  opacity: 1;
+}
+.spark-page .table-grips button:disabled {
+  cursor: default;
+  opacity: 0;
+}
+.spark-page .table-row-handle {
+  inset-inline-start: 0;
+  width: 18px;
+  height: 26px;
+}
+.spark-page.ProseMirror[contenteditable="true"] {
+  cursor: text;
+}
+.spark-page .spark-gapcursor {
+  position: relative;
+  height: 2px;
+  margin-bottom: -2px;
+  pointer-events: none;
+  user-select: none;
+}
+.spark-page .spark-gapcursor::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  inset-inline-start: 0;
+  width: 2px;
+  height: 1.35em;
+  border-radius: 1px;
+  background: var(--accent);
+  animation: spark-gapcursor-blink 1.05s steps(2, start) infinite;
+}
+@keyframes spark-gapcursor-blink {
+  to {
+    visibility: hidden;
+  }
+}
+.spark-page:not(.ProseMirror-focused) .spark-gapcursor::after {
+  opacity: 0;
+  animation: none;
+}
+.spark-page[contenteditable="false"] .spark-gapcursor {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spark-page .spark-gapcursor::after {
+    animation: none;
+  }
+}
+html[data-motion="off"] .spark-page .spark-gapcursor::after {
+  animation: none;
+}
+.spark-page > :is(.block-selected, .block-preview) {
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  border-radius: 6px;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+.block-marquee {
+  position: fixed;
+  z-index: 100;
+  border: 1px solid rgb(37 119 223 / 82%);
+  background: rgb(37 119 223 / 16%);
+  pointer-events: none;
+}
+.spark-page :is(.block-preview, .block-selected) ::selection,
+.spark-page :is(.block-preview, .block-selected)::selection {
+  background: transparent;
+}
+.spark-page:has(> .block-selected) {
+  caret-color: transparent;
+}
+.spark-page .table-col-handle {
+  top: 0;
+  width: 26px;
+  height: 18px;
+}
+.native-surface .spark-page {
+  zoom: var(--note-zoom, 1);
+}
+.spark-page .syntax-token {
+  color: var(--syntax-light);
+}
+:root[data-theme="dark"] .syntax-token {
+  color: var(--syntax-dark);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="system"] .syntax-token {
+    color: var(--syntax-dark);
+  }
+}
+.history-dialog {
+  width: min(900px, 94vw);
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  padding: 16px;
+}
+.history-dialog::backdrop {
+  background: #0005;
+}
+.history-grid {
+  display: grid;
+  grid-template-columns: minmax(140px, 30%) minmax(0, 1fr);
+  height: 65vh;
+  gap: 12px;
+  margin-top: 12px;
+}
+.history-grid nav,
+.history-grid pre {
+  overflow: auto;
+}
+.history-grid nav button {
+  width: 100%;
+  flex-direction: column;
+  align-items: start;
+  border-bottom: 1px solid var(--line);
+}
+.history-grid [aria-pressed="true"],
+.tools [aria-pressed="true"] {
+  background: var(--tint);
+  color: var(--accent);
+}
+.history-content {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.history-grid pre {
+  flex: 1;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font:
+    14px/1.7 "Spark Mono",
+    "Spark Sans";
+}
+.history-grid .added {
+  background: color-mix(in srgb, var(--success) 19%, transparent);
+}
+.history-grid .removed {
+  background: var(--danger-tint);
+}
+
+.spark-page > p[data-empty-hint] {
+  position: relative;
+}
+
+.spark-page > p[data-empty-hint]:hover::before {
+  position: absolute;
+  inset-inline-start: 0;
+  max-inline-size: 100%;
+  overflow: hidden;
+  color: var(--muted);
+  content: attr(data-empty-hint);
+  pointer-events: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

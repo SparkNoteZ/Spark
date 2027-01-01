@@ -1,0 +1,130 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <!-- Modern deep indigo-to-violet base tile -->
+    <linearGradient id="tile-bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6f4ef6"/>
+      <stop offset="46%" stop-color="#4528b8"/>
+      <stop offset="100%" stop-color="#170e3e"/>
+    </linearGradient>
+
+    <!-- Soft top-left studio lighting (no hard glossy edge) -->
+    <radialGradient id="top-light" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(132 104) rotate(35) scale(340 280)">
+      <stop offset="0%" stop-color="#b69eff" stop-opacity="0.46"/>
+      <stop offset="50%" stop-color="#7c5cff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#4528b8" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Luminous aura centered behind the primary spark -->
+    <radialGradient id="aura" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(240 264) scale(210)">
+      <stop offset="0%" stop-color="#c4b0ff" stop-opacity="0.44"/>
+      <stop offset="48%" stop-color="#7653f5" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#170e3e" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Warm golden-violet glow behind the companion spark -->
+    <radialGradient id="ember-glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(372 138) scale(96)">
+      <stop offset="0%" stop-color="#ffe5a3" stop-opacity="0.42"/>
+      <stop offset="45%" stop-color="#c39eff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#4528b8" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Subtle inner glass bevel stroke -->
+    <linearGradient id="rim" x1="72" y1="24" x2="440" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="42%" stop-color="#c9b8ff" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#09051f" stop-opacity="0.40"/>
+    </linearGradient>
+
+    <!-- Sculpted 4-facet crystal prism gradients -->
+    <linearGradient id="facet-tl" x1="120" y1="108" x2="242" y2="262" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#f5f0ff"/>
+    </linearGradient>
+    <linearGradient id="facet-tr" x1="242" y1="108" x2="394" y2="262" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbf9ff"/>
+      <stop offset="100%" stop-color="#d8c8ff"/>
+    </linearGradient>
+    <linearGradient id="facet-bl" x1="90" y1="262" x2="242" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#eae2ff"/>
+      <stop offset="100%" stop-color="#c2abff"/>
+    </linearGradient>
+    <linearGradient id="facet-br" x1="242" y1="262" x2="394" y2="416" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#c4adff"/>
+      <stop offset="100%" stop-color="#926ff8"/>
+    </linearGradient>
+
+    <!-- Seamless center core radiance -->
+    <radialGradient id="core-burst" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(242 262) scale(76)">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
+      <stop offset="32%" stop-color="#fff8ea" stop-opacity="0.45"/>
+      <stop offset="72%" stop-color="#ffffff" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Companion warm-gold faceted spark -->
+    <linearGradient id="ember-tl" x1="330" y1="84" x2="374" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fffef9"/>
+      <stop offset="100%" stop-color="#fff0c8"/>
+    </linearGradient>
+    <linearGradient id="ember-tr" x1="374" y1="84" x2="428" y2="138" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff4d6"/>
+      <stop offset="100%" stop-color="#ffdfa0"/>
+    </linearGradient>
+    <linearGradient id="ember-bl" x1="320" y1="138" x2="374" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffeab8"/>
+      <stop offset="100%" stop-color="#f7ca76"/>
+    </linearGradient>
+    <linearGradient id="ember-br" x1="374" y1="138" x2="428" y2="192" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8cb74"/>
+      <stop offset="100%" stop-color="#e5a446"/>
+    </linearGradient>
+
+    <!-- Soft elevation shadows -->
+    <filter id="spark-shadow" x="42" y="60" width="408" height="414" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="16" stdDeviation="18" flood-color="#0d0629" flood-opacity="0.52"/>
+    </filter>
+    <filter id="ember-shadow" x="292" y="62" width="164" height="164" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0d0629" flood-opacity="0.38"/>
+    </filter>
+
+    <clipPath id="tile-clip">
+      <rect x="24" y="24" width="464" height="464" rx="112"/>
+    </clipPath>
+  </defs>
+
+  <!-- Tile body -->
+  <g clip-path="url(#tile-clip)">
+    <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#tile-bg)"/>
+    <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#top-light)"/>
+    <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#aura)"/>
+    <rect x="24" y="24" width="464" height="464" rx="112" fill="url(#ember-glow)"/>
+  </g>
+
+  <!-- Crisp inner glass rim -->
+  <rect x="26" y="26" width="460" height="460" rx="110" stroke="url(#rim)" stroke-width="4"/>
+
+  <!-- Primary sculpted 4-point Spark prism centered at (242, 262), radius 160 -->
+  <g filter="url(#spark-shadow)">
+    <!-- Top-Left facet -->
+    <path d="M242 102 C223 204 189 243 82 262 L242 262 Z" fill="url(#facet-tl)"/>
+    <!-- Top-Right facet -->
+    <path d="M242 102 C261 204 295 243 402 262 L242 262 Z" fill="url(#facet-tr)"/>
+    <!-- Bottom-Left facet -->
+    <path d="M82 262 C189 281 223 320 242 422 L242 262 Z" fill="url(#facet-bl)"/>
+    <!-- Bottom-Right facet -->
+    <path d="M402 262 C295 281 261 320 242 422 L242 262 Z" fill="url(#facet-br)"/>
+    <!-- Subtle axial crease sheen -->
+    <path d="M242 106 L242 418" stroke="#ffffff" stroke-opacity="0.34" stroke-width="2"/>
+    <path d="M86 262 L398 262" stroke="#ffffff" stroke-opacity="0.24" stroke-width="2"/>
+    <!-- Seamless radiant center -->
+    <circle cx="242" cy="262" r="76" fill="url(#core-burst)"/>
+  </g>
+
+  <!-- Companion warm-gold faceted spark centered at (374, 138), radius 56 -->
+  <g filter="url(#ember-shadow)">
+    <path d="M374 82 C368 118 355 132 318 138 L374 138 Z" fill="url(#ember-tl)"/>
+    <path d="M374 82 C380 118 393 132 430 138 L374 138 Z" fill="url(#ember-tr)"/>
+    <path d="M318 138 C355 144 368 158 374 194 L374 138 Z" fill="url(#ember-bl)"/>
+    <path d="M430 138 C393 144 380 158 374 194 L374 138 Z" fill="url(#ember-br)"/>
+  </g>
+</svg>
